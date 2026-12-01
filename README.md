@@ -1,23 +1,23 @@
 # Roadshow Maps
 
-Browser-based concert tour mapping using Leaflet, OpenStreetMap, and OSRM, with airport flight legs and an HTTP MCP endpoint for ChatGPT.
+A browser-based concert tour map and ChatGPT MCP server. Uses Leaflet, OpenStreetMap and OSRM. Supports up to 1,000 stops in the exact supplied order and airport flight legs.
 
-## Runtime
+## Deployment
 
-Docker runs Node.js 24 and `local-server.mjs`. No build or npm dependencies are needed. Health endpoint: `/health`. MCP endpoint: `/mcp`.
+The Dockerfile runs Node.js 24 and local-server.mjs without an npm install or a build. Listen address: 0.0.0.0. Render supplies PORT and RENDER_EXTERNAL_URL. PUBLIC_BASE_URL overrides the share-link origin. Mount durable storage at /app/data for saved tours to survive restarts and redeploys. Free instances have ephemeral storage.
 
-## Hosting
+Health: /health. MCP: /mcp. This version has no user sign-in, and its tour API is publicly accessible. Use a single service instance with file storage.
 
-Set `HOST=0.0.0.0`. Render supplies `PORT` and `RENDER_EXTERNAL_URL`; use `PUBLIC_BASE_URL` to override the public origin. Set `DATA_DIR` to a persistent disk mount for durable saved tours. Without persistent storage, saved tours are lost when the instance is replaced or redeployed. This version has no account sign-in and its tour API is publicly accessible.
+## Maps
 
-## Tour input
+Add stops by clicking the map, typing coordinates, or importing JSON/CSV. Coordinates are required in the browser editor; API/MCP address-only inputs need an explicitly configured NOMINATIM_BASE_URL provider. Numbered stops include venue names, dates, addresses, driving time and distance, and cumulative travel mileage. Flight legs connect airport-coded stops, show great-circle distance separately, and do not represent scheduled flights or estimated flight times.
 
-Add stops by clicking the map or entering coordinates. JSON and CSV imports accept up to 1,000 stops. Venue name, address or location label, date, latitude and longitude remain in the supplied order. Address-only MCP inputs require an explicitly configured Nominatim-compatible geocoder. OSRM provides actual road distances and estimated driving times. Flights between two airport-coded stops use great-circle distances and do not estimate schedules or flight times.
+Internet access is required for map tiles, Leaflet assets, and OSRM. Upstream outages return readable errors rather than fabricated road routes. The editor's straight lines are labeled as previews until calculation completes.
 
 ## ChatGPT
 
-Connect the deployed HTTPS URL ending in `/mcp` as a custom MCP server, with no authentication for this version. Tools: `create_tour_route`, `update_tour_route`, `show_tour_route`. Optional map resource: `ui://roadshow/map.html`.
+Add the deployed HTTPS /mcp endpoint as a custom MCP server with no authentication. Exposed tools: create_tour_route, update_tour_route, show_tour_route. Optional UI resource: ui://roadshow/map.html. Live ChatGPT UI verification is required after connection.
 
-## Checks
+## Validation
 
-`node --test tests/local.test.mjs` covers 250 ordered stops, overlapping OSRM batches, mixed flight/driving totals, validation, persistence, API and MCP handling, and hosted share URLs. Live provider and ChatGPT UI tests remain deployment checks.
+Native Node tests cover 250 ordered stops, 100-point overlapping OSRM batches, flight/driving totals, input validation, API/MCP persistence, widget resources, and hosted share URLs. Tests use mocked OSRM responses; live routing is verified separately after deployment.
